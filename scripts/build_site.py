@@ -31,6 +31,7 @@ html = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<style>html{{overflow-y:scroll}}</style>
 <title>{title}</title>
 {helmet}
 </head>
