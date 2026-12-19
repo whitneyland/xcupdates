@@ -20,7 +20,7 @@ MONO = "'JetBrains Mono', ui-monospace, monospace"
 rep('<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px">\n<span style="font-weight: 600; font-size: 20px; line-height: 1.2; color: #C4CE7E">Changes:</span>\n<h1 style="margin: 0; font-weight: 600; font-size: 20px; line-height: 1.2; color: #C4CE7E">Xcode</h1>\n<span aria-hidden="true" style="font-weight: 600; font-size: 20px; line-height: 1.2; font-weight: 400; color: #3A4150; margin: 0 8px">|</span>\n<a href="Swift.dc.html" style="font-weight: 600; font-size: 20px; line-height: 1.2; color: #7C8696; text-decoration: none">Swift</a>\n</div>', '<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px">\n<span style="font-weight: 600; font-size: 20px; line-height: 1.2; color: #C4CE7E">Changes:</span>\n<a href="Main.dc.html" style="font-weight: 600; font-size: 20px; line-height: 1.2; color: #7C8696; text-decoration: none">Xcode</a>\n<span aria-hidden="true" style="font-weight: 600; font-size: 20px; line-height: 1.2; font-weight: 400; color: #3A4150; margin: 0 8px">|</span>\n<h1 style="margin: 0; font-weight: 600; font-size: 20px; line-height: 1.2; color: #C4CE7E">Swift</h1>\n</div>')
 rep('aria-label="Xcode version"', 'aria-label="Swift version"')
 rep(f'''<span style="font-family: {MONO}; font-size: 12.5px">Build {{{{ buildNo }}}}</span>
-<span style="font-family: {MONO}; font-size: 12.5px">Swift {{{{ swiftFull }}}}</span>
+<a href="Swift.dc.html#{{{{ swiftVer }}}}" style="font-family: {MONO}; font-size: 12.5px; color: #C4CE7E; text-decoration: none">Swift {{{{ swiftFull }}}}</a>
 <span style="font-family: {MONO}; font-size: 12.5px">Clang {{{{ clangNo }}}}</span>''',
 f'''<span style="font-family: {MONO}; font-size: 12.5px">{{{{ shipsIn }}}}</span>
 <span style="font-family: {MONO}; font-size: 12.5px">{{{{ tagName }}}}</span>''')
@@ -48,15 +48,16 @@ last = "REL.length - 1"
 rep("state = { from: 3, to: 4,", "state = { from: REL.length - 2, to: REL.length - 1,")
 rep("open: { '187122954@27.3': true, 'x642b': true } };", "open: {} };")
 rep("const verTabs = [4, 3, 2, 1].map(", "const verTabs = REL.map((x, i) => i).slice(1).reverse().map(")
-# third line in each version box: first Xcode that shipped it, blank if none
-rep("Object.assign({ label: R[i], date: DATES[i], on: i === t,", "Object.assign({ label: R[i], date: DATES[i], xc: REL[i].xcode ? 'Xcode ' + REL[i].xcode.split(', ')[0] : '\\u00a0', on: i === t,")
-rep('<span style="font-size: 12px; color: {{ p.sub }}">{{ p.date }}</span>\n</button>', '<span style="font-size: 12px; color: {{ p.sub }}">{{ p.date }}</span>\n<span style="font-size: 12px; white-space: nowrap; color: {{ p.sub }}">{{ p.xc }}</span>\n</button>')
+# each version box links to the first Xcode release that shipped it
+rep("Object.assign({ label: R[i], date: DATES[i], on: i === t,", "Object.assign({ label: R[i], date: DATES[i], hasXc: !!REL[i].xcode, noXc: !REL[i].xcode, xv: REL[i].xcode ? REL[i].xcode.split(', ')[0] : '', xcColor: i === t ? '#5C6428' : '#C4CE7E', on: i === t,")
+rep('<button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" class="vt" style="box-sizing: border-box; min-height: 52px; padding: 6px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin-right: -1px; border: 1px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.fg }}">\n<span style="font-family: \'JetBrains Mono\', ui-monospace, monospace; font-weight: 500; font-size: 16px">{{ p.label }}</span>\n<span style="font-size: 12px; color: {{ p.sub }}">{{ p.date }}</span>\n</button>',
+    '<div class="vt" style="box-sizing: border-box; display: flex; flex-direction: column; margin-right: -1px; border: 1px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.fg }}">\n<button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="flex: 1; box-sizing: border-box; padding: 6px 12px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer">\n<span style="font-family: \'JetBrains Mono\', ui-monospace, monospace; font-weight: 500; font-size: 16px">{{ p.label }}</span>\n<span style="font-size: 12px; color: {{ p.sub }}">{{ p.date }}</span>\n<sc-if value="{{ p.noXc }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; padding-bottom: 6px">\u00a0</span></sc-if>\n</button>\n<sc-if value="{{ p.hasXc }}" hint-placeholder-val="{{ false }}"><a href="Main.dc.html#{{ p.xv }}" style="padding: 0 12px 6px; font-size: 12px; white-space: nowrap; color: {{ p.xcColor }}; text-decoration: none">Xcode {{ p.xv }}</a></sc-if>\n</div>')
 rep("name: k.name, anchor: 'sec-' + k.k, color: k.color, blurb: k.blurb,", "name: k.name, anchor: 'sec-' + k.k, color: k.color,")
 cut(r"\n    const minorCount = .*?\n    const steps = \[\];", "\n    const minorCount = scoped.filter((x) => x.s === 0).length;\n    const steps = [];")
 rep("steps.push({ rel: R[i], date: DATES[i], swift: 'Swift ' + SWIFT[i],", "steps.push({ rel: R[i], date: DATES[i], swift: REL[i].xcode ? 'Xcode ' + REL[i].xcode : 'Not in Xcode',")
 rep("verSuffix: t - f > 1 ? 'Xcode ' + R[f + 1] + ' to ' + R[t] : 'Xcode ' + R[t],",
     "verSuffix: t - f > 1 ? 'Swift ' + R[f + 1] + ' to ' + R[t] : 'Swift ' + R[t],")
-rep("buildNo: TOOL.tBuild.v[t], swiftFull: TOOL.tSwift.v[t], clangNo: TOOL.tClang.v[t],",
+rep("buildNo: TOOL.tBuild.v[t], swiftFull: TOOL.tSwift.v[t], swiftVer: SWIFT[t], clangNo: TOOL.tClang.v[t],",
     "shipsIn: REL[t].xcode ? 'In Xcode ' + REL[t].xcode : 'Not in an Xcode release', tagName: REL[t].tag,\n      postLinks: REL.filter((x) => x.post).map((x) => ({ l: x.v, h: x.post })),")
 rep(",\n      corrections: corrections, relisted: relisted, hasRelisted: relisted.length > 0\n", "\n")
 rep("'Cumulative across ' + (t - f) + ' releases'", "'Cumulative across ' + (t - f) + ' releases'")

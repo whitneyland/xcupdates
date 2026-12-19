@@ -38,11 +38,14 @@ input::placeholder{color:#7C8696}
 <div style="display: flex; flex-direction: column; gap: 10px">
 <div role="group" aria-label="Swift version" class="vrow">
 <sc-for list="{{ verTabs }}" as="p" hint-placeholder-count="4">
-<button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" class="vt" style="box-sizing: border-box; min-height: 52px; padding: 6px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin-right: -1px; border: 1px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.fg }}">
+<div class="vt" style="box-sizing: border-box; display: flex; flex-direction: column; margin-right: -1px; border: 1px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.fg }}">
+<button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="flex: 1; box-sizing: border-box; padding: 6px 12px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer">
 <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; font-size: 16px">{{ p.label }}</span>
 <span style="font-size: 12px; color: {{ p.sub }}">{{ p.date }}</span>
-<span style="font-size: 12px; white-space: nowrap; color: {{ p.sub }}">{{ p.xc }}</span>
+<sc-if value="{{ p.noXc }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; padding-bottom: 6px"> </span></sc-if>
 </button>
+<sc-if value="{{ p.hasXc }}" hint-placeholder-val="{{ false }}"><a href="./#{{ p.xv }}" style="padding: 0 12px 6px; font-size: 12px; white-space: nowrap; color: {{ p.xcColor }}; text-decoration: none">Xcode {{ p.xv }}</a></sc-if>
+</div>
 </sc-for>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 13px; color: #9AA3B2">
@@ -281,6 +284,7 @@ class DCLogic {
       if (focusPath) { const f = nodeAt(focusPath, root); if (f && f.focus) f.focus({ preventScroll: true }); }
     };
     c.__render();
+    return c;
   };
 })();
 
@@ -316,7 +320,7 @@ class Component extends DCLogic {
       ? { bg: '#E6E8EC', fg: '#0E1014', sub: '#3A4150', bd: '#E6E8EC' }
       : { bg: '#151820', fg: '#E6E8EC', sub: '#9AA3B2', bd: '#2E3441' };
 
-    const verTabs = REL.map((x, i) => i).slice(1).reverse().map((i) => Object.assign({ label: R[i], date: DATES[i], xc: REL[i].xcode ? 'Xcode ' + REL[i].xcode.split(', ')[0] : '\u00a0', on: i === t,
+    const verTabs = REL.map((x, i) => i).slice(1).reverse().map((i) => Object.assign({ label: R[i], date: DATES[i], hasXc: !!REL[i].xcode, noXc: !REL[i].xcode, xv: REL[i].xcode ? REL[i].xcode.split(', ')[0] : '', xcColor: i === t ? '#5C6428' : '#C4CE7E', on: i === t,
       pick: () => this.setState({ to: i, from: i - 1 }) }, look(i === t)));
     const sinceOpts = [];
     for (let i = t - 1; i >= 0; i--) sinceOpts.push({ v: String(i), label: R[i] + (i === t - 1 ? ' (previous)' : '') });
@@ -396,7 +400,11 @@ class Component extends DCLogic {
   }
 }
 
-mountPage(Component, document.getElementById('app'), document.getElementById('tpl'));
+const page = mountPage(Component, document.getElementById('app'), document.getElementById('tpl'));
+// #<version> in the address selects that release
+const fromHash = () => { const i = R.indexOf(decodeURIComponent(location.hash.slice(1))); if (i > 0) page.setState({ to: i, from: i - 1 }); };
+fromHash();
+addEventListener('hashchange', fromHash);
 </script>
 </body>
 </html>

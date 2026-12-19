@@ -57,7 +57,7 @@ input::placeholder{color:#7C8696}
 <span style="color: #C3C9D4">{{ cumulativeNote }}</span>
 </sc-if>
 <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">Build {{ buildNo }}</span>
-<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">Swift {{ swiftFull }}</span>
+<a href="Swift.dc.html#{{ swiftVer }}" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; color: #C4CE7E; text-decoration: none">Swift {{ swiftFull }}</a>
 <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">Clang {{ clangNo }}</span>
 </div>
 </div>
@@ -314,7 +314,7 @@ class Component extends DCLogic {
       onFrom: (e) => { const v = Number(e && e.target ? e.target.value : t - 1); this.setState({ from: isNaN(v) ? t - 1 : v }); },
       verSuffix: t - f > 1 ? 'Xcode ' + R[f + 1] + ' to ' + R[t] : 'Xcode ' + R[t],
       isCumulative: t - f > 1, expandPad: t - f > 1 ? '84px' : '32px', cumulativeNote: 'Cumulative across ' + (t - f) + ' releases', areaChips: areaChips, groups: groups, steps: steps,
-      buildNo: TOOL.tBuild.v[t], swiftFull: TOOL.tSwift.v[t], clangNo: TOOL.tClang.v[t],
+      buildNo: TOOL.tBuild.v[t], swiftFull: TOOL.tSwift.v[t], swiftVer: SWIFT[t], clangNo: TOOL.tClang.v[t],
       depthKey: Object.assign({ on: st.depth === 'key', pick: () => this.setState({ depth: 'key' }) }, look(st.depth === 'key')),
       depthAll: Object.assign({ on: st.depth === 'all', pick: showAll }, look(st.depth === 'all')),
       depthNote: q ? 'Search shows every match.' : st.depth === 'all' ? 'Showing every entry, including ' + plural(minorCount, 'minor one', 'minor ones') + '.'

@@ -90,5 +90,6 @@ class DCLogic {
       if (focusPath) { const f = nodeAt(focusPath, root); if (f && f.focus) f.focus({ preventScroll: true }); }
     };
     c.__render();
+    return c;
   };
 })();
