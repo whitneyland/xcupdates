@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compare Xcode releases</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0E1014}
+a{color:#E6E8EC}a:hover{color:#FFFFFF}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #C3C9D4;outline-offset:2px}
+input::placeholder{color:#7C8696}
+.vrow{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.vrow::-webkit-scrollbar{display:none}
+.vt{flex:none;width:88px;scroll-snap-align:start}
+@media (min-width:700px){.vt{width:112px}}
+.tc{border-collapse:separate;border-spacing:0;overflow:clip}
+.tc tbody tr:last-child td,.tc tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div id="top" style="background: #0E1014; color: #E6E8EC; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 24px 24px 72px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px">
+<span style="font-weight: 600; font-size: 20px; line-height: 1.2; color: #C4CE7E">Changes:</span>
+<h1 style="margin: 0; font-weight: 600; font-size: 20px; line-height: 1.2; color: #C4CE7E">Xcode</h1>
+<span aria-hidden="true" style="font-weight: 600; font-size: 20px; line-height: 1.2; font-weight: 400; color: #3A4150; margin: 0 8px">|</span>
+<a href="Swift.dc.html" style="font-weight: 600; font-size: 20px; line-height: 1.2; color: #7C8696; text-decoration: none">Swift</a>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div role="group" aria-label="Xcode version" class="vrow">
+<sc-for list="{{ verTabs }}" as="p" hint-placeholder-count="4">
+<button type="button" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" class="vt" style="box-sizing: border-box; min-height: 52px; padding: 6px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin-right: -1px; border: 1px solid {{ p.bd }}; background: {{ p.bg }}; color: {{ p.fg }}">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; font-size: 16px">{{ p.label }}</span>
+<span style="font-size: 12px; color: {{ p.sub }}">{{ p.date }}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 13px; color: #9AA3B2">
+<label style="display: flex; align-items: center; gap: 8px">
+<span>Changes since</span>
+<select value="{{ fromVal }}" onChange="{{ onFrom }}" style="min-height: 44px; padding: 0 8px; background: #0E1014; color: #E6E8EC; border: 0; border-bottom: 1px solid #3A4150; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px">
+<sc-for list="{{ sinceOpts }}" as="o" hint-placeholder-count="4">
+<option value="{{ o.v }}">{{ o.label }}</option>
+</sc-for>
+</select>
+</label>
+<sc-if value="{{ isCumulative }}" hint-placeholder-val="{{ false }}">
+<span style="color: #C3C9D4">{{ cumulativeNote }}</span>
+</sc-if>
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">Build {{ buildNo }}</span>
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">Swift {{ swiftFull }}</span>
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">Clang {{ clangNo }}</span>
+</div>
+</div>
+
+<nav aria-label="Jump to section" style="display: flex; flex-wrap: wrap; gap: 0 24px; border-bottom: 1px solid #262B36">
+<sc-for list="{{ tiles }}" as="k" hint-placeholder-count="6">
+<button type="button" onClick="{{ k.jump }}" style="min-height: 44px; padding: 0; display: flex; align-items: center; gap: 8px; background: none; border: 0; color: {{ k.fg }}; font-size: 13px; cursor: {{ k.cur }}">
+<span>{{ k.short }}</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; font-size: 15px; color: {{ k.ink }}">{{ k.n }}</span>
+</button>
+</sc-for>
+<button type="button" onClick="{{ toggleSide }}" aria-expanded="{{ showSide }}" style="margin-left: auto; min-height: 44px; padding: 0; background: none; border: 0; color: #9AA3B2; font-size: 13px; text-decoration: underline; text-decoration-color: #5B6472; text-underline-offset: 3px">{{ sideLabel }}</button>
+</nav>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 40px 36px; align-items: flex-start">
+
+<sc-if value="{{ showSide }}" hint-placeholder-val="{{ false }}">
+<aside style="flex: 1 1 190px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #9AA3B2">Depth</span>
+<div style="display: flex; gap: 0">
+<button type="button" onClick="{{ depthKey.pick }}" aria-pressed="{{ depthKey.on }}" style="flex: 1; min-height: 44px; margin-right: -1px; border: 1px solid {{ depthKey.bd }}; background: {{ depthKey.bg }}; color: {{ depthKey.fg }}; font-weight: 500">Significant</button>
+<button type="button" onClick="{{ depthAll.pick }}" aria-pressed="{{ depthAll.on }}" style="flex: 1; min-height: 44px; border: 1px solid {{ depthAll.bd }}; background: {{ depthAll.bg }}; color: {{ depthAll.fg }}; font-weight: 500">Everything</button>
+</div>
+<p style="margin: 0; font-size: 13px; color: #9AA3B2">{{ depthNote }}</p>
+</div>
+
+<sc-if value="{{ isCumulative }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #9AA3B2">Releases crossed</span>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 10px 0; border-top: 1px solid #262B36; font-size: 13px">
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500">{{ st.rel }}</span>
+<span style="color: #9AA3B2; flex: 1">{{ st.date }}</span>
+<span style="color: #9AA3B2">{{ st.n }}</span>
+<span style="flex-basis: 100%; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #9AA3B2">{{ st.swift }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #9AA3B2">Your work</span>
+<p style="margin: 0; font-size: 13px; color: #9AA3B2">Narrow the diff to the areas you touch.</p>
+<sc-if value="{{ hasAreaFilter }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ clearAreas }}" style="align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0; color: #E6E8EC; text-decoration: underline; font-size: 13px">Show all areas</button>
+</sc-if>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ areaChips }}" as="a" hint-placeholder-count="12">
+<button type="button" onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="width: 100%; min-height: 44px; padding: 0; display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: 0; border-top: 1px solid #262B36; color: {{ a.fg }}; font-size: 13px">
+<span aria-hidden="true" style="flex: none; width: 10px; height: 10px; border: 1px solid #7C8696; background: {{ a.mark }}"></span><span style="flex: 1">{{ a.name }}</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: #9AA3B2">{{ a.n }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</aside>
+</sc-if>
+
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 48px">
+
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 24px; border: 1px dashed #2E3441; color: #9AA3B2">Nothing in this range matches the current filters.</p>
+</sc-if>
+
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+<section id="{{ g.anchor }}" style="display: flex; flex-direction: column; scroll-margin-top: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-bottom: 12px">
+<h2 style="margin: 0; font-weight: 600; font-size: 17px; color: #C4CE7E">{{ g.name }}</h2>
+<span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; color: #9AA3B2">{{ verSuffix }}</span>
+</div>
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+<article style="border-top: 1px solid #262B36">
+<button type="button" onClick="{{ it.toggle }}" aria-expanded="{{ it.open }}" style="width: 100%; text-align: left; background: none; border: 0; color: inherit; padding: 14px 4px; display: flex; align-items: flex-start; gap: 12px">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" style="flex: none; margin-top: 3px; transform: rotate({{ it.rot }}); transition: transform 120ms"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="#9AA3B2" stroke-width="1.5"/></svg>
+<sc-if value="{{ isCumulative }}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 40px; padding-top: 2px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; color: #9AA3B2">{{ it.rel }}</span></sc-if>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 15px; font-weight: 500; text-wrap: pretty; overflow-wrap: anywhere"><sc-for list="{{ it.ts }}" as="sg" hint-placeholder-count="1"><span style="font-family: {{ sg.ff }}; font-size: {{ sg.fs }}">{{ sg.t }}</span></sc-for></span>
+</span>
+</button>
+<sc-if value="{{ it.open }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 28px 18px {{ expandPad }}; display: flex; flex-direction: column; gap: 12px; max-width: 760px">
+<sc-if value="{{ it.hasDetail }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; color: #C3C9D4; text-wrap: pretty; overflow-wrap: anywhere"><sc-for list="{{ it.ds }}" as="sg" hint-placeholder-count="1"><span style="font-family: {{ sg.ff }}; font-size: {{ sg.fs }}">{{ sg.t }}</span></sc-for></p>
+</sc-if>
+<sc-if value="{{ it.hasCode }}" hint-placeholder-val="{{ false }}">
+<pre style="margin: 0; padding: 12px 0; border-top: 1px solid #262B36; border-bottom: 1px solid #262B36; overflow-x: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; color: #C3C9D4">{{ it.code }}</pre>
+</sc-if>
+<sc-if value="{{ it.hasImpact }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #9AA3B2">Projects and CI</span><p style="margin: 0; color: #E6E8EC; text-wrap: pretty"><sc-for list="{{ it.is }}" as="sg" hint-placeholder-count="1"><span style="font-family: {{ sg.ff }}; font-size: {{ sg.fs }}">{{ sg.t }}</span></sc-for></p></div>
+</sc-if>
+<sc-if value="{{ it.hasWork }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #9AA3B2">Workaround</span><p style="margin: 0; color: #E6E8EC; text-wrap: pretty; overflow-wrap: anywhere"><sc-for list="{{ it.ws }}" as="sg" hint-placeholder-count="1"><span style="font-family: {{ sg.ff }}; font-size: {{ sg.fs }}">{{ sg.t }}</span></sc-for></p></div>
+</sc-if>
+<sc-if value="{{ it.hasFlag }}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 12.5px; color: #C3C9D4"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; color: #9AA3B2">{{ it.flagLabel }}</span><span>{{ it.flagText }}</span></span>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px">
+<span style="font-size: 13px; color: #9AA3B2">{{ it.area }}</span>
+<sc-for list="{{ it.src }}" as="s" hint-placeholder-count="1">
+<a href="{{ s.h }}" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; text-decoration: underline; text-decoration-color: #5B6472; text-underline-offset: 3px; color: #C3C9D4">{{ s.l }}</a>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</article>
+</sc-for>
+<sc-if value="{{ g.hasHidden }}" hint-placeholder-val="{{ false }}">
+<div style="border-top: 1px solid #262B36"><button type="button" onClick="{{ g.showAll }}" style="min-height: 44px; padding: 0 4px; background: none; border: 0; color: #9AA3B2; text-decoration: underline; font-size: 13px">{{ g.hiddenLabel }}</button></div>
+</sc-if>
+<sc-if value="{{ g.hasNote }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 12px 4px 0; border-top: 1px solid #262B36; font-size: 13px; color: #9AA3B2">{{ g.note }}</p>
+</sc-if>
+</section>
+</sc-for>
+
+<section id="sources" style="display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 10px 0; border-top: 1px solid #262B36"><span style="font-size: 13px; color: #9AA3B2">Xcode release notes</span><a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">27.0</a><a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-27_1-release-notes" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">27.1</a><a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">27.2</a><a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">27.3</a></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 10px 0; border-top: 1px solid #262B36"><span style="font-size: 13px; color: #9AA3B2">Swift announcements</span><a href="https://forums.swift.org/t/90029" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">6.4.1</a><a href="https://forums.swift.org/t/90337" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">6.4.2</a><a href="https://forums.swift.org/t/90941" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">6.4.3</a><a href="https://forums.swift.org/t/91745" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">6.4.4</a><a href="https://github.com/swiftlang/swift/blob/swift-6.4.4-RELEASE/CHANGELOG.md" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">CHANGELOG</a></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 10px 0; border-top: 1px solid #262B36"><span style="font-size: 13px; color: #9AA3B2">Apple security content</span><a href="https://support.apple.com/en-us/149040" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">27.0</a><a href="https://support.apple.com/en-us/149589" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">27.2</a><a href="https://support.apple.com/en-us/150150" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">27.3</a></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 10px 0; border-top: 1px solid #262B36"><span style="font-size: 13px; color: #9AA3B2">Build numbers</span><a href="https://xcodereleases.com" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px">xcodereleases.com</a></div>
+</section>
+
+</div>
+</div>
+</main>
+
+<footer style="border-top: 1px solid #262B36">
+<div style="max-width: 1240px; margin: 0 auto; padding: 20px 24px; box-sizing: border-box; font-size: 13px; color: #9AA3B2">Design mockup with real data for Xcode 26.6 and 27.0 through 27.3, retrieved Dec 18, 2026. Headlines marked as rewritten keep Apple's wording in the detail.</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":4200}}'>
+const DATA = /*DATA*/;
+const R = ['26.6', '27.0', '27.1', '27.2', '27.3'];
+const DATES = ['6/25/26', '9/14/26', '10/15/26', '10/29/26', '12/14/26'];
+const SWIFT = ['6.3.3', '6.4.0', '6.4.0', '6.4.2', '6.4.4'];
+const KINDS = [
+  { k: 'new', name: 'New functionality', short: 'New', color: '#3A4150', ink: '#E6E8EC', blurb: 'First shipped inside this range.' },
+  { k: 'breaking', name: 'Breaking, removed, deprecated', short: 'Breaking', color: '#C7826F', ink: '#D99A88', blurb: 'Act on these before or during the upgrade.' },
+  { k: 'known', name: 'Known issues', short: 'Known issues', color: '#B39A5E', ink: '#CDB57E', blurb: 'Introduced in this range and not fixed by the target.' },
+  { k: 'changed', name: 'Changed behavior', short: 'Changed', color: '#3A4150', ink: '#E6E8EC', blurb: 'Existing features that now act differently.' },
+  { k: 'fixed', name: 'Fixes and performance', short: 'Fixed', color: '#3A4150', ink: '#E6E8EC', blurb: 'Resolved since the release you have.' },
+  { k: 'security', name: 'Security fixes', short: 'Security', color: '#3A4150', ink: '#E6E8EC', blurb: "From Apple's security content pages." }
+];
+const TOOL = {
+  tSwift: { v: ['6.3.3 (6.3.3.1.3)', '6.4.0 (6.4.0.34.1)', '6.4.0 (6.4.0.34.1)', '6.4.2 (6.4.2.1.9)', '6.4.4 (6.4.4.3.6)'], apple: ['Swift 6.3', 'Swift 6.4', 'Swift 6.4', 'Swift 6.4', 'Swift 6.4'],
+    notes: ['', 'New language release.', '', 'Skips 6.4.1, a non-Darwin release.', 'Skips 6.4.3, a non-Darwin release.'] },
+  tClang: { v: ['2100.1.1.101', '2100.3.34.2', '2100.3.34.2', '2100.4.1.1', '2100.5.3.3'], apple: null,
+    notes: ['', 'New build branch.', '', 'New build.', 'New build.'] },
+  tSdk: { v: ['26.5', '27.0', 'iOS 27.1, others 27.0', '27.2', '27.3'], apple: ['26.5', '27.0', 'iOS 27.1, others 27.0', '27.2', '27.3'],
+    notes: ['', '', '27.1 updated only the iOS SDK.', '', ''] },
+  tDebug: { v: ['iOS 15, watchOS 8', 'iOS 17, watchOS 10', 'iOS 17, watchOS 10', 'iOS 17, watchOS 10', 'iOS 17, watchOS 10'], apple: ['iOS 15, watchOS 8', 'iOS 17, watchOS 10', 'iOS 17, watchOS 10', 'iOS 17, watchOS 10', 'iOS 17, watchOS 10'],
+    notes: ['', 'Drops iOS 15 and 16, tvOS 15 and 16, watchOS 8 and 9.', '', '', ''] },
+  tHost: { v: ['26.2', '26.6', '26.6', '26.6', '26.6'], apple: ['26.2', '26.6', '26.6', '26.6', '26.6'],
+    notes: ['', 'Apple silicon only from 27.0.', '', '', ''] },
+  tBuild: { v: ['17F113', '27A266a', '27A9275', '27B52', '27C47'], apple: null, noTag: true,
+    notes: ['', '', '27.1 stayed on the 27A train and shipped after 27.2 beta 1.', '', ''] },
+  tDist: { v: ['.xip', '.xip', '.xip', '.xip', '.xip, .aea'], apple: ['.xip', '.xip', '.xip', '.xip', '.xip, .aea'],
+    notes: ['', '', '', '', '27.3 is the last release offered as .xip.'] }
+};
+const FLAG = { added: 'Added', reclass: 'Reclassified', late: 'Disclosed later' };
+const WHY = { beta: 'Beta only', dup: 'Duplicate', repeat: 'Repeat' };
+const MONO = "'JetBrains Mono', ui-monospace, monospace";
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const rich = (ss) => (ss || []).map((s) => ({ t: s.t, ff: s.m ? MONO : 'inherit', fs: s.m ? '0.92em' : 'inherit' }));
+const textOf = (ss) => (ss || []).map((s) => s.t).join('');
+
+class Component extends DCLogic {
+  state = { from: 3, to: 4, depth: 'key', side: false, kind: null, areas: {}, q: '', open: { '187122954@27.3': true, 'x642b': true } };
+
+  renderVals() {
+    const st = this.state;
+    const f = st.from;
+    const t = st.to;
+    const look = (on) => on
+      ? { bg: '#E6E8EC', fg: '#0E1014', sub: '#3A4150', bd: '#E6E8EC' }
+      : { bg: '#151820', fg: '#E6E8EC', sub: '#9AA3B2', bd: '#2E3441' };
+
+    const verTabs = [4, 3, 2, 1].map((i) => Object.assign({ label: R[i], date: DATES[i], on: i === t,
+      pick: () => this.setState({ to: i, from: i - 1 }) }, look(i === t)));
+    const sinceOpts = [];
+    for (let i = t - 1; i >= 0; i--) sinceOpts.push({ v: String(i), label: R[i] + (i === t - 1 ? ' (previous)' : '') });
+
+    const inRange = DATA.items.filter((x) => x.r > f && x.r <= t);
+    const netted = inRange.filter((x) => x.k === 'known' && x.res != null && x.res <= t);
+    const live = inRange.filter((x) => !(x.k === 'known' && x.res != null && x.res <= t) && !(x.intro != null && x.intro > f));
+    const q = st.q.trim().toLowerCase();
+    const searched = q ? live.filter((x) => x.q.indexOf(q) >= 0) : live;
+
+    const areaCount = {};
+    searched.forEach((x) => { areaCount[x.a] = (areaCount[x.a] || 0) + 1; });
+    const areaNames = Object.keys(areaCount).sort();
+    const anyArea = areaNames.some((a) => st.areas[a]);
+    const areaChips = areaNames.map((a) => ({ name: a, n: areaCount[a], on: !!st.areas[a],
+      mark: st.areas[a] ? '#E6E8EC' : 'transparent', fg: st.areas[a] ? '#FFFFFF' : '#C3C9D4',
+      pick: () => { const next = Object.assign({}, this.state.areas); next[a] = !next[a]; this.setState({ areas: next }); } }));
+    const scoped = searched.filter((x) => !anyArea || st.areas[x.a]);
+
+    const tiles = KINDS.map((k) => ({ short: k.short, color: k.color, ink: k.ink, n: scoped.filter((x) => x.k === k.k).length, none: !scoped.some((x) => x.k === k.k), fg: scoped.some((x) => x.k === k.k) ? '#C3C9D4' : '#5B6472',
+      cur: scoped.some((x) => x.k === k.k) ? 'pointer' : 'default',
+      jump: () => { const el = typeof document !== 'undefined' && document.getElementById('sec-' + k.k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }));
+
+    const showAll = () => this.setState({ depth: 'all' });
+    const groups = [];
+    KINDS.forEach((k) => {
+      const all = scoped.filter((x) => x.k === k.k).sort((a, b) => a.r - b.r);
+      if (!all.length) return;
+      const key = all.filter((x) => x.s === 1);
+      const shown = (st.depth === 'all' || q || !key.length) ? all : key;
+      const hidden = all.length - shown.length;
+      const nettedHere = k.k === 'known' ? netted.length : 0;
+      groups.push({
+        name: k.name, anchor: 'sec-' + k.k, color: k.color, blurb: k.blurb, count: String(all.length),
+        hasHidden: hidden > 0, hiddenLabel: 'Show ' + plural(hidden, 'minor entry', 'minor entries'), showAll: showAll,
+        hasNote: nettedHere > 0,
+        note: plural(nettedHere, 'known issue was', 'known issues were') + ' fixed by the target release and left out.',
+        items: shown.map((x) => {
+          const open = !!st.open[x.id];
+          const ref = (x.src[0] && x.src[0].l.split(' · ').slice(1).join(' · ')) || '';
+          return {
+            rel: R[x.r], ts: rich(x.ts), area: x.a, ref: ref, open: open, rot: open ? '90deg' : '0deg',
+            hasFlag: !!x.f, flagLabel: FLAG[x.f] || '', flagText: x.ft || '',
+            hasDetail: x.ds.length > 0, ds: rich(x.ds), hasCode: !!x.code && x.k !== 'security', code: x.code,
+            hasImpact: x.is.length > 0, is: rich(x.is), hasWork: x.ws.length > 0, ws: rich(x.ws),
+            src: x.src,
+            toggle: () => { const next = Object.assign({}, this.state.open); next[x.id] = !next[x.id]; this.setState({ open: next }); }
+          };
+        })
+      });
+    });
+
+
+    const minorCount = scoped.filter((x) => x.s === 0).length;
+    const count = (type) => inRange.filter((x) => x.f === type).length;
+    const relisted = DATA.excluded.filter((x) => x.r > f && x.r <= t).map((x) => ({ rel: R[x.r], why: WHY[x.why] || x.why, text: x.text.replace(/^Fixed:\s*/, '') }));
+    const exCount = (why) => DATA.excluded.filter((x) => x.r > f && x.r <= t && x.why === why).length;
+    const corrections = [
+      { n: String(count('added')), label: 'Added from other sources', text: 'Swift toolchain changes and forum reports missing from the notes.' },
+      { n: String(count('reclass')), label: 'Reclassified', text: 'Filed under the wrong heading, such as new features listed as resolved issues.' },
+      { n: String(exCount('repeat') + exCount('dup')), label: 'Repeats removed', text: 'Entries listed again in a later release or twice in one.' },
+      { n: String(exCount('beta')), label: 'Beta-only removed', text: 'Entries that only applied to prerelease builds.' },
+      { n: String(netted.length), label: 'Fixed within range', text: 'Known issues introduced and resolved between the two versions.' }
+    ];
+    const steps = [];
+    for (let i = f + 1; i <= t; i++) {
+      steps.push({ rel: R[i], date: DATES[i], swift: 'Swift ' + SWIFT[i], n: plural(live.filter((x) => x.r === i).length, 'entry', 'entries') });
+    }
+
+    return Object.assign({
+      verTabs: verTabs, sinceOpts: sinceOpts, fromVal: String(f), tiles: tiles,
+      onFrom: (e) => { const v = Number(e && e.target ? e.target.value : t - 1); this.setState({ from: isNaN(v) ? t - 1 : v }); },
+      verSuffix: t - f > 1 ? 'Xcode ' + R[f + 1] + ' to ' + R[t] : 'Xcode ' + R[t],
+      isCumulative: t - f > 1, expandPad: t - f > 1 ? '84px' : '32px', cumulativeNote: 'Cumulative across ' + (t - f) + ' releases', areaChips: areaChips, groups: groups, steps: steps,
+      buildNo: TOOL.tBuild.v[t], swiftFull: TOOL.tSwift.v[t], clangNo: TOOL.tClang.v[t],
+      depthKey: Object.assign({ on: st.depth === 'key', pick: () => this.setState({ depth: 'key' }) }, look(st.depth === 'key')),
+      depthAll: Object.assign({ on: st.depth === 'all', pick: showAll }, look(st.depth === 'all')),
+      depthNote: q ? 'Search shows every match.' : st.depth === 'all' ? 'Showing every entry, including ' + plural(minorCount, 'minor one', 'minor ones') + '.'
+        : plural(minorCount, 'minor entry', 'minor entries') + ' folded under each section.',
+      showSide: !!st.side, toggleSide: () => this.setState({ side: !st.side }),
+      sideLabel: st.side ? 'Hide filters' : (anyArea || st.depth === 'all' ? 'Filters (on)' : 'Filters'),
+      hasAreaFilter: anyArea, clearAreas: () => this.setState({ areas: {} }),
+      q: st.q, onSearch: (e) => this.setState({ q: e && e.target ? e.target.value : '' }),
+      empty: groups.length === 0,
+      corrections: corrections, relisted: relisted, hasRelisted: relisted.length > 0
+    });
+  }
+}
+</script>
+</body>
+</html>
