@@ -31,7 +31,11 @@ html = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<style>html{{overflow-y:scroll}}</style>
+<style>
+html{{overscroll-behavior-x:none}}
+@media (hover:hover) and (pointer:fine){{html{{overflow-y:scroll}}}}
+@media (max-width:600px){{#app main,#app footer>div{{padding-left:16px!important;padding-right:16px!important}}}}
+</style>
 <title>{title}</title>
 {helmet}
 </head>
