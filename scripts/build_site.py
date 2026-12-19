@@ -22,7 +22,8 @@ assert n <= 1
 # canvas links become site links
 body = body.replace('href="Main.dc.html"', 'href="./"').replace('href="Swift.dc.html"', 'href="swift.html"')
 # footer: no mockup wording on the site
-body = re.sub(r'(<footer.*?<div[^>]*>).*?(</div>)', lambda m: m.group(1) + footer + m.group(2), body, count=1, flags=re.S)
+REPO = ' <a href="https://github.com/whitneyland/xcupdates" style="margin-left: 14px; color: #9AA3B2">github.com/whitneyland/xcupdates</a>'
+body = re.sub(r'(<footer.*?<div[^>]*>).*?(</div>)', lambda m: m.group(1) + footer + REPO + m.group(2), body, count=1, flags=re.S)
 
 html = f'''<!DOCTYPE html>
 <html lang="en">
