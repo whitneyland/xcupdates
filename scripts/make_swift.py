@@ -48,6 +48,9 @@ last = "REL.length - 1"
 rep("state = { from: 3, to: 4,", "state = { from: REL.length - 2, to: REL.length - 1,")
 rep("open: { '187122954@27.3': true, 'x642b': true } };", "open: {} };")
 rep("const verTabs = [4, 3, 2, 1].map(", "const verTabs = REL.map((x, i) => i).slice(1).reverse().map(")
+# third line in each version box: first Xcode that shipped it, blank if none
+rep("Object.assign({ label: R[i], date: DATES[i], on: i === t,", "Object.assign({ label: R[i], date: DATES[i], xc: REL[i].xcode ? 'Xcode ' + REL[i].xcode.split(', ')[0] : '\\u00a0', on: i === t,")
+rep('<span style="font-size: 12px; color: {{ p.sub }}">{{ p.date }}</span>\n</button>', '<span style="font-size: 12px; color: {{ p.sub }}">{{ p.date }}</span>\n<span style="font-size: 12px; white-space: nowrap; color: {{ p.sub }}">{{ p.xc }}</span>\n</button>')
 rep("name: k.name, anchor: 'sec-' + k.k, color: k.color, blurb: k.blurb,", "name: k.name, anchor: 'sec-' + k.k, color: k.color,")
 cut(r"\n    const minorCount = .*?\n    const steps = \[\];", "\n    const minorCount = scoped.filter((x) => x.s === 0).length;\n    const steps = [];")
 rep("steps.push({ rel: R[i], date: DATES[i], swift: 'Swift ' + SWIFT[i],", "steps.push({ rel: R[i], date: DATES[i], swift: REL[i].xcode ? 'Xcode ' + REL[i].xcode : 'Not in Xcode',")
