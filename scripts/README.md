@@ -7,5 +7,3 @@
 - `build_data.py` merges them and applies the hand-kept lists: reclassifications (`OV`), exclusions (`EXCLUDE`), and significance (`SIG_FIX`, `MINOR_NEW`).
 - `swift_data.py` holds the Swift page's entries, each with its source.
 - `Main.template.html` is the Xcode page. `make_swift.py` derives the Swift page from it. `build_site.py` and `runtime.js` turn a template and its data into a standalone page.
-
-A new release needs new download names in `extract.py`, a new version in each template's release lists, and a review of the hand-kept lists.
