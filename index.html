@@ -277,7 +277,9 @@ class DCLogic {
       const focusPath = pathOf(document.activeElement, root);
       const out = document.createDocumentFragment();
       renderNodes(frag.childNodes, [c.renderVals()], out);
+      const x = scrollX, y = scrollY;
       root.replaceChildren(out);
+      scrollTo(x, y);
       if (focusPath) { const f = nodeAt(focusPath, root); if (f && f.focus) f.focus({ preventScroll: true }); }
     };
     c.__render();
