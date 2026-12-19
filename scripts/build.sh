@@ -7,5 +7,5 @@ python3 -I scripts/build_data.py data/raw.json data/extra.json data/data.json
 python3 -I scripts/swift_data.py
 mkdir -p build
 python3 -I scripts/make_swift.py scripts/Main.template.html build/Swift.template.html
-python3 -I scripts/build_site.py scripts/Main.template.html data/data.json index.html "Xcode changes" "Data retrieved Dec 18, 2026."
-python3 -I scripts/build_site.py build/Swift.template.html data/swift.json swift.html "Swift changes" "Data retrieved Dec 19, 2026."
+python3 -I scripts/build_site.py scripts/Main.template.html data/data.json index.html "Xcode changes" "Updated 12/18/26."
+python3 -I scripts/build_site.py build/Swift.template.html data/swift.json swift.html "Swift changes" "Updated 12/19/26."
